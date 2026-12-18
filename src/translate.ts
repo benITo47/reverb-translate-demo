@@ -374,6 +374,30 @@ function stopPlaying() {
   still();
 }
 
+// Reverb speaks at about -30 dBFS RMS, some 14 dB under YouTube: each take is raised to TARGET_RMS, and a limiter keeps
+// the raised peaks from clipping.
+const TARGET_RMS = 0.16; // about -16 dBFS
+const MAX_GAIN = 10;
+let limiter: DynamicsCompressorNode | undefined;
+function loud(audio: AudioContext, samples: Float32Array): AudioNode {
+  if (!limiter) {
+    limiter = audio.createDynamicsCompressor();
+    limiter.threshold.value = -3;
+    limiter.knee.value = 0;
+    limiter.ratio.value = 20;
+    limiter.attack.value = 0.002;
+    limiter.release.value = 0.1;
+    limiter.connect(audio.destination);
+  }
+  let sum = 0;
+  for (const x of samples) sum += x * x;
+  const rms = Math.sqrt(sum / Math.max(1, samples.length));
+  const gain = audio.createGain();
+  gain.gain.value = Math.min(MAX_GAIN, TARGET_RMS / Math.max(rms, 1e-4));
+  gain.connect(limiter);
+  return gain;
+}
+
 async function play(take: Take) {
   stopPlaying();
   playing = take;
@@ -387,7 +411,7 @@ async function play(take: Take) {
   buffer.copyToChannel(audio as Float32Array<ArrayBuffer>, 0);
   const node = (source = ctx.createBufferSource());
   node.buffer = buffer;
-  node.connect(ctx.destination);
+  node.connect(loud(ctx, audio));
   const t0 = ctx.currentTime;
   const clock = { get currentTime() { return ctx!.currentTime - t0; } };
   node.onended = () => {
