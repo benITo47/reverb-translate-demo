@@ -1,0 +1,8 @@
+node_modules/
+dist/
+public/models/
+.DS_Store
+.runntime/
+takes/*
+!takes/take-1000000000001.wav
+!takes/take-1000000000002.wav

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Reverb-TTS · indicators</title>
+    <link rel="icon" href="/logo.png" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <style>
+      .gallery { max-width: 76rem; margin: 0 auto; padding: 2rem 1.5rem 4rem; display: grid; gap: 1.75rem; }
+      .gallery h1 { margin: 0; color: var(--ink); font-size: 1.6rem; }
+      .gallery .label { margin: 0 0 0.6rem; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; }
+      .tune { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem 1.5rem; }
+      .tune label { display: grid; gap: 0.35rem; color: var(--ink); font-size: 0.9rem; }
+      .tune output { float: right; font-variant-numeric: tabular-nums; }
+      .tune input { width: 100%; accent-color: var(--ink); }
+      .row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+      pre { margin: 0; padding: 0.9rem 1rem; background: var(--paper); border: 2px solid var(--ink); color: var(--ink); font-size: 0.85rem; overflow-x: auto; }
+      .arm.demo { position: static; }
+    </style>
+  </head>
+  <body>
+    <div class="gallery">
+      <h1>Showcase indicators</h1>
+
+      <section class="win">
+        <h2 class="bar">look.app</h2>
+        <div class="body">
+          <div class="tune">
+            <label>Bar width <output id="bar-out"></output><input type="range" id="bar" min="1" max="8" step="1" /></label>
+            <label>Gain <output id="gain-out"></output><input type="range" id="gain" min="0.3" max="2" step="0.05" /></label>
+            <label>Wave height (% of window) <output id="height-out"></output><input type="range" id="height" min="8" max="50" step="1" /></label>
+            <label>Cloning time (s) <output id="clone-out"></output><input type="range" id="clone" min="1" max="8" step="0.5" /></label>
+            <label>Logo ripple (bars of 40 ms) <output id="ripple-out"></output><input type="range" id="ripple" min="0" max="8" step="1" /></label>
+            <label>Speaker shake (logo pixels) <output id="shake-out"></output><input type="range" id="shake" min="0" max="6" step="0.5" /></label>
+            <label>"Voice detected" time (s) <output id="alert-out"></output><input type="range" id="alert" min="0.4" max="3" step="0.1" /></label>
+            <label>Playing intro (s) <output id="intro-out"></output><input type="range" id="intro" min="0.6" max="4" step="0.1" /></label>
+          </div>
+          <div class="row" style="margin-top: 1rem">
+            <button type="button" id="theme">Switch theme</button>
+            <button type="button" id="reset">Reset</button>
+            <button type="button" id="copy">Copy settings</button>
+          </div>
+          <p style="margin: 1rem 0 0.4rem; color: var(--muted); font-size: 0.85rem">To keep a look, paste this over <code>LOOK</code> in <code>src/stage.ts</code>:</p>
+          <pre id="code"></pre>
+        </div>
+      </section>
+
+      <div><h2 class="label">Recording · “voice detected”, then a simulated voice, looping</h2><div id="recording"></div></div>
+      <div><h2 class="label">Cloning · loops</h2><div id="cloning"></div></div>
+      <div><h2 class="label">Playing · a long take (<span id="take-name">a take</span>, three times): when it ends, its wave moves on at its pace and fades</h2><div id="playing"></div></div>
+      <div><h2 class="label">Playing · a short take (its first 1.2 s): when it ends, its wave moves on at its pace and fades</h2><div id="playing-short"></div></div>
+      <div>
+        <h2 class="label">Arm button · bottom right of the stage until clicked</h2>
+        <button type="button" class="arm demo">Click to arm the showcase</button>
+      </div>
+    </div>
+    <script type="module" src="/src/indicators.ts"></script>
+  </body>
+</html>

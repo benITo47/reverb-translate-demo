@@ -1,0 +1,20 @@
+{
+  "name": "reverb-tts-runntime-space",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "runntime": "0.5.0",
+    "typegpu": "^0.12.5",
+    "verbalis": "^0.1.1"
+  },
+  "devDependencies": {
+    "@webgpu/types": "^0.1.60",
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0"
+  }
+}

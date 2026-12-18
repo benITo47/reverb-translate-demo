@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Reverb-TTS · ruNNtime</title>
+    <link rel="icon" href="/logo.png" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <section class="win alert" id="alert" role="alert" aria-labelledby="alert-title" hidden>
+      <h2 class="bar" id="alert-title">error.app<button type="button" class="close" id="close-alert" aria-label="Close"></button></h2>
+      <p class="body" id="alert-text"></p>
+    </section>
+    <main>
+      <header>
+        <img class="logo-light" src="/logo.png" alt="Reverb-TTS logo: a dithered letter R and a loudspeaker" width="132" />
+        <img class="logo-dark" src="/logo_dark.png" alt="Reverb-TTS logo: a dithered letter R and a loudspeaker" width="132" />
+        <div>
+          <h1>Reverb-TTS</h1>
+          <p class="lede">Voice cloning in seven languages, running on your own GPU through ruNNtime.</p>
+        </div>
+        <button type="button" class="theme" id="theme" aria-label="Switch to dark mode"></button>
+      </header>
+
+      <div class="desk">
+        <section class="win voices" aria-labelledby="voices-title">
+          <h2 class="bar" id="voices-title">voices.app</h2>
+          <div class="body">
+            <div class="column" id="voice-languages" role="radiogroup" aria-labelledby="languages-label">
+              <p class="column-label" id="languages-label">Language</p>
+              <button type="button" role="radio" id="your-voice" class="yours" data-language="yours">Yours</button>
+            </div>
+            <div class="column" id="presets" role="radiogroup" aria-labelledby="presets-label">
+              <p class="column-label" id="presets-label">Voice</p>
+              <button type="button" id="new-voice" class="add" data-language="yours" aria-controls="own">+ New voice</button>
+            </div>
+            <label class="size">Model size <select id="size"></select></label>
+          </div>
+        </section>
+
+        <div class="stack">
+          <section class="win" id="own" aria-labelledby="own-title" hidden>
+            <h2 class="bar" id="own-title">your_voice.app<button type="button" class="close" id="close-own" aria-label="Close"></button></h2>
+            <div class="body">
+              <p class="hint">Record or upload 3 to 10 seconds of clean speech.</p>
+              <div class="own-status" id="own-status" role="status" hidden>
+                <span id="own-status-text"></span>
+                <span class="meter" aria-hidden="true"><b id="own-meter"></b></span>
+              </div>
+              <label>Language of the recording <select id="reference-language"></select></label>
+              <div class="row">
+                <button type="button" id="record">● Record</button>
+                <label class="file">Upload a file <input type="file" id="upload" accept="audio/*" /></label>
+              </div>
+              <div class="recording" id="recording" hidden>
+                <span class="rec-dot" aria-hidden="true"></span>
+                <canvas class="wave" aria-label="Your microphone's level"></canvas>
+                <span class="time" id="rec-time">0:00</span>
+              </div>
+              <div id="reference" hidden></div>
+              <label id="transcript-label" hidden>Transcript, filled in for you: fix any word it got wrong
+                <input type="text" id="transcript" />
+              </label>
+              <label class="check"><input type="checkbox" id="consent" /> It's my voice, or I have the speaker's permission, and I won't use it to deceive anyone.</label>
+              <button type="button" id="make-voice">Use this voice</button>
+            </div>
+          </section>
+
+          <section class="win" aria-labelledby="script-title">
+            <h2 class="bar" id="script-title">script.txt</h2>
+            <div class="body">
+              <textarea id="text" rows="4" maxlength="2000" aria-label="Text to speak">Hello! I'm Reverb. Give me ten seconds of your voice, and I'll read anything you like.</textarea>
+              <div class="row">
+                <button type="button" id="speak" class="primary" disabled>Generate</button>
+                <label class="speed-pick">Speaking pace <select id="speed-pick"></select></label>
+              </div>
+            </div>
+          </section>
+
+          <section class="win" aria-labelledby="take-title">
+            <h2 class="bar" id="take-title">take.wav</h2>
+            <div class="body take" aria-live="polite">
+              <p class="take-label" id="take-label" hidden></p>
+              <div class="take-row">
+                <div id="output" hidden></div>
+                <div class="speed" id="speed" hidden>
+                  <span class="times" id="speed-times"></span>
+                  <span class="detail" id="speed-detail"></span>
+                </div>
+              </div>
+              <p id="status" class="status">Starting…</p>
+            </div>
+          </section>
+
+          <section class="win" id="earlier" aria-labelledby="earlier-title" hidden>
+            <h2 class="bar" id="earlier-title">earlier_takes/</h2>
+            <ol class="body earlier" id="earlier-list"></ol>
+          </section>
+        </div>
+      </div>
+
+      <footer>
+        <a href="https://huggingface.co/software-mansion/Reverb-TTS" target="_blank" rel="noopener">Model</a> ·
+        <a href="https://github.com/software-mansion-labs/Reverb-TTS" target="_blank" rel="noopener">Code</a> ·
+        <a href="https://docs.swmansion.com/runntime/zoo/text-to-speech/" target="_blank" rel="noopener">ruNNtime</a> ·
+        Weights under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a> ·
+        Made by <a href="https://ai.swmansion.com" target="_blank" rel="noopener">Software Mansion AI Labs</a>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="/src/showcase.ts"></script>
+  </body>
+</html>

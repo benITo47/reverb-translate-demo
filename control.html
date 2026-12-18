@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#15162a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>Reverb · control</title>
+    <link rel="icon" href="/logo.png" />
+    <style>
+      /* The app's colours, dark: the stage's own look, and easy on a phone in a dim studio. */
+      :root {
+        --ink: #9698ff;
+        --paper: #15162a;
+        --card: #1d1e38;
+        --line: #34366a;
+        --muted: #9a9ab4;
+        --text: #e9e9f5;
+        --red: #ff5a5f;
+        --green: #3ddc97;
+        color-scheme: dark;
+        -webkit-tap-highlight-color: transparent;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; background: var(--paper); color: var(--text); }
+      body {
+        font: 16px/1.4 -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
+        padding: 0 max(1rem, env(safe-area-inset-right)) calc(2rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+        max-width: 40rem;
+        margin: 0 auto;
+      }
+      button, textarea { font: inherit; color: inherit; }
+      button {
+        min-height: 3rem;
+        padding: 0 1rem;
+        border: 1.5px solid var(--line);
+        border-radius: 0.9rem;
+        background: var(--card);
+        cursor: pointer;
+        touch-action: manipulation;
+        transition: transform 80ms, background 120ms, opacity 120ms;
+      }
+      button:active:not(:disabled) { transform: scale(0.97); }
+      button:disabled { opacity: 0.3; cursor: default; }
+      .primary { background: var(--ink); border-color: var(--ink); color: var(--paper); font-weight: 650; }
+      .text-button { min-height: 2.4rem; padding: 0 0.8rem; border: 0; background: none; color: var(--ink); font-weight: 600; }
+      [hidden] { display: none !important; }
+
+      /* The top: what's happening, and the one thing to do next. */
+      .top {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        margin: 0 -1rem;
+        padding: calc(0.75rem + env(safe-area-inset-top)) 1rem 0.9rem;
+        background: color-mix(in srgb, var(--paper) 88%, transparent);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--line);
+      }
+      .head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.75rem; }
+      .head h1 { margin: 0; font-size: 1.05rem; }
+      .pill {
+        display: inline-flex; align-items: center; gap: 0.45rem;
+        padding: 0.3rem 0.75rem; border-radius: 999px; background: var(--card); border: 1px solid var(--line);
+        font-size: 0.85rem; font-weight: 600; white-space: nowrap;
+      }
+      .pill::before { content: ''; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--muted); }
+      .pill[data-tone='ok']::before { background: var(--green); }
+      .pill[data-tone='live'] { color: var(--red); border-color: var(--red); }
+      .pill[data-tone='live']::before { background: var(--red); animation: blink 1s steps(2, start) infinite; }
+      .pill[data-tone='busy']::before { background: var(--ink); animation: blink 0.6s steps(2, start) infinite; }
+      @keyframes blink { to { visibility: hidden; } }
+      .actions-top { display: flex; gap: 0.6rem; }
+      #main { flex: 1; min-height: 3.5rem; font-size: 1.1rem; font-weight: 700; }
+      #main[data-kind='record'] { background: var(--red); border-color: var(--red); color: #fff; }
+      #main[data-kind='stop'] { background: var(--text); border-color: var(--text); color: var(--paper); }
+      #close { min-height: 3.5rem; }
+      .note { margin: 0.6rem 0 0; font-size: 0.85rem; color: var(--muted); }
+      .note.problem { color: var(--red); }
+      .note:empty { display: none; }
+
+      /* Takes */
+      .section { display: flex; align-items: center; justify-content: space-between; margin: 1.25rem 0 0.5rem; }
+      .section h2 { margin: 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+      .section div { display: flex; }
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: 1.1rem; }
+      .compose { padding: 0.9rem; margin-bottom: 0.75rem; }
+      textarea {
+        width: 100%; min-height: 5rem; resize: vertical; padding: 0.75rem;
+        border: 1.5px solid var(--line); border-radius: 0.8rem; background: var(--paper);
+        font-size: 16px; /* 16 px keeps iOS from zooming in */
+      }
+      textarea:focus { outline: none; border-color: var(--ink); }
+      .compose-row { display: flex; gap: 0.6rem; margin-top: 0.6rem; }
+      .stepper { display: flex; align-items: center; border: 1.5px solid var(--line); border-radius: 0.9rem; overflow: hidden; }
+      .stepper button { border: 0; border-radius: 0; min-width: 2.8rem; background: transparent; font-size: 1.2rem; }
+      .stepper output { min-width: 4.4rem; text-align: center; font-size: 0.9rem; }
+      #generate { flex: 1; }
+      .pace { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.35rem; margin-top: 0.6rem; }
+      .pace button { min-height: 2.6rem; padding: 0; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+      .pace button[aria-checked='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); font-weight: 700; }
+      .voice-now { margin: -0.2rem 0 0.4rem; color: var(--muted); font-size: 0.9rem; }
+      .voice-now b { color: var(--text); }
+      .field { width: 100%; min-height: 3rem; padding: 0 0.75rem; border: 1.5px solid var(--line); border-radius: 0.8rem; background: var(--paper); color: var(--text); font: inherit; font-size: 16px; }
+      .rec-voice { flex: 1; background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; }
+      .rec-voice.stop { background: var(--text); border-color: var(--text); color: var(--paper); }
+      .upload { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0 1.1rem; border: 1.5px solid var(--line); border-radius: 0.9rem; background: var(--card); font-weight: 600; cursor: pointer; }
+      .upload input { display: none; }
+      #voice-card textarea { margin-top: 0.6rem; }
+      #voice-save { flex: 1; }
+      .download-voice { width: 100%; margin-top: 0.6rem; }
+
+      ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+      .take { overflow: hidden; }
+      .take.fresh { animation: fresh 1.2s ease-out; }
+      @keyframes fresh { from { border-color: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 35%, transparent); } }
+      /* The row itself is the play button. */
+      .row {
+        display: grid; grid-template-columns: 2.2rem 1fr auto; gap: 0.6rem; align-items: center;
+        width: 100%; min-height: 4rem; padding: 0.7rem 0.9rem; border: 0; border-radius: 0; background: none; text-align: left;
+      }
+      .row .icon { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--paper); color: var(--ink); font-size: 0.8rem; }
+      .row .text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+      .row .len { color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+      .take.playing { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+      .take.playing .icon { background: var(--paper); color: var(--ink); }
+      .take.playing .len { color: inherit; }
+      /* Edit mode: the row doesn't play; the tools show under it. */
+      .tools { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.35rem; padding: 0 0.9rem 0.9rem; }
+      .tools button { min-height: 2.6rem; padding: 0; font-size: 0.78rem; white-space: nowrap; }
+      .tools .del.confirm { background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; }
+      .tools .preview.on { border-color: var(--ink); color: var(--ink); }
+      .meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 1rem; padding: 0 0.9rem 0.6rem 3.7rem; margin-top: -0.4rem; color: var(--muted); font-size: 0.75rem; }
+      .meta .save { color: var(--ink); font-weight: 600; text-decoration: none; }
+      .ghost { color: var(--muted); text-align: center; padding: 1.5rem 0.5rem; border: 1.5px dashed var(--line); border-radius: 1.1rem; }
+      .pending { display: flex; align-items: center; gap: 0.7rem; padding: 0.9rem; color: var(--muted); }
+      .spin { width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--ink); animation: spin 0.8s linear infinite; flex: none; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="head">
+        <h1>Reverb · control</h1>
+        <span class="pill" id="pill">Connecting…</span>
+      </div>
+      <div class="actions-top">
+        <button type="button" id="main" data-kind="record">● Record</button>
+        <button type="button" id="close" hidden>Close player</button>
+      </div>
+      <p class="note" id="note" role="status"></p>
+    </header>
+
+    <div class="section">
+      <h2>Voice</h2>
+      <div><button type="button" class="text-button" id="voice-toggle">Change</button></div>
+    </div>
+    <p class="voice-now" id="voice-now"></p>
+    <section class="card compose" id="voice-card" hidden>
+      <input id="voice-name" class="field" placeholder="Name, for example Bartek" aria-label="Voice name" />
+      <p class="note">Up to 15 s of clean speech, recorded with the MacBook's microphone, or a file from this phone.</p>
+      <div class="compose-row">
+        <button type="button" id="voice-rec" class="rec-voice">● Record on the MacBook</button>
+        <label class="upload"><input type="file" id="voice-file" accept="audio/*" />Upload</label>
+      </div>
+      <p class="note" id="voice-status"></p>
+      <textarea id="voice-transcript" aria-label="What the recording says" hidden></textarea>
+      <button type="button" id="voice-download" class="download-voice">⬇ Download the voice</button>
+      <div class="compose-row" id="voice-confirm" hidden>
+        <button type="button" id="voice-cancel">Cancel</button>
+        <button type="button" id="voice-save" class="primary">Use this voice</button>
+      </div>
+    </section>
+
+    <div class="section">
+      <h2>Takes <span id="total"></span></h2>
+      <div>
+        <button type="button" class="text-button" id="new">+ New line</button>
+        <button type="button" class="text-button" id="edit">Edit</button>
+      </div>
+    </div>
+    <section class="card compose" id="compose" hidden>
+      <textarea id="line" placeholder="Type what Reverb should say…" aria-label="Line to generate" enterkeyhint="done"></textarea>
+      <div class="pace" id="pace" role="radiogroup" aria-label="Speaking pace"></div>
+      <div class="compose-row">
+        <div class="stepper" role="group" aria-label="Takes to generate">
+          <button type="button" id="fewer" aria-label="Fewer takes">−</button>
+          <output id="count">3 takes</output>
+          <button type="button" id="more" aria-label="More takes">+</button>
+        </div>
+        <button type="button" id="generate" class="primary">Generate</button>
+      </div>
+    </section>
+    <ol id="takes"></ol>
+
+    <script type="module" src="/src/control.ts"></script>
+  </body>
+</html>
